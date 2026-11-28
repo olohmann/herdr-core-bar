@@ -6,7 +6,8 @@
 
 <p align="center">
   <strong>Your AI coding agents at a glance, from the macOS menu bar.</strong><br>
-  A native companion for <a href="https://herdr.dev">herdr-core</a> and Herdr.app.
+  A native companion for <a href="https://herdr.dev">herdr-core</a> and Herdr.app.<br>
+  <a href="https://herdr-core-bar.lohmann.io/">Website</a>
 </p>
 
 <p align="center">
