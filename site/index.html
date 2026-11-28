@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Herdr Core Bar - macOS Menu Bar App for AI Coding Agents</title>
+    <meta name="description" content="Monitor AI coding agents from your macOS menu bar with Herdr Core Bar. Live herdr-core status, notifications, remote machines, and one-click access to Herdr.">
+    <link rel="canonical" href="https://herdr-core-bar.lohmann.io/">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Herdr Core Bar - Your AI coding agents at a glance">
+    <meta property="og:description" content="A native macOS menu bar app for monitoring AI coding agents through herdr-core. See who needs you, who finished, and who is working.">
+    <meta property="og:url" content="https://herdr-core-bar.lohmann.io/">
+    <meta property="og:image" content="https://herdr-core-bar.lohmann.io/images/popover-light.png">
+    <meta property="og:image:alt" content="Herdr Core Bar showing agent status grouped by machine and space">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" type="image/png" href="images/icon.png">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+        <a class="brand" href="#main">
+            <img src="images/icon.png" width="40" height="40" alt="Herdr Core Bar icon">
+            <span>Herdr Core Bar</span>
+        </a>
+        <nav aria-label="Main navigation">
+            <a href="#features">Features</a>
+            <a href="#install">Install</a>
+            <a href="https://github.com/olohmann/herdr-core-bar">GitHub</a>
+        </nav>
+    </header>
+
+    <main id="main">
+        <section class="hero" aria-labelledby="hero-title">
+            <div class="hero-copy">
+                <p class="eyebrow">Native macOS menu bar app</p>
+                <h1 id="hero-title">Your AI coding agents.<br>At a glance.</h1>
+                <p class="lead">Monitor your AI coding agents through herdr-core,
+                    without switching between terminals. See who needs you,
+                    who finished, and who is still working.</p>
+                <div class="actions">
+                    <a class="button" href="#install">Get Herdr Core Bar</a>
+                    <a class="button secondary" href="https://github.com/olohmann/herdr-core-bar">View source</a>
+                </div>
+                <p class="requirements-note">macOS 27+ &middot; Apple silicon &middot; Free and open source</p>
+            </div>
+            <figure class="hero-preview">
+                <picture>
+                    <source media="(prefers-color-scheme: dark)" srcset="images/popover-dark.png">
+                    <img src="images/popover-light.png" width="444" height="774"
+                        alt="Herdr Core Bar popover with agents needing attention first, followed by agents grouped by machine and space">
+                </picture>
+                <figcaption>Know which agent needs your attention.</figcaption>
+            </figure>
+        </section>
+
+        <section id="features" aria-labelledby="features-title">
+            <h2 id="features-title">Less checking. More focus.</h2>
+            <p class="section-intro">A small companion for herdr-core and Herdr.app,
+                built with SwiftUI and Liquid Glass.</p>
+            <div class="feature-grid">
+                <article>
+                    <h3>Live status in your menu bar</h3>
+                    <p>Blocked, finished, and working agents are counted at a glance.
+                        An ordered event stream keeps the display current, without polling.</p>
+                </article>
+                <article>
+                    <h3>Find the agent that needs you</h3>
+                    <p>Permissions, questions, sign-ins, errors, and unread finished turns
+                        come first. Open the agent's pane in Herdr with one click.</p>
+                </article>
+                <article>
+                    <h3>Your remote machines, too</h3>
+                    <p>Agents on machines connected to herdr-core appear alongside local
+                        agents, grouped by machine and Herdr space.</p>
+                </article>
+                <article>
+                    <h3>Notifications, not interruptions</h3>
+                    <p>Get notified when an agent needs you or finishes a turn.
+                        Open it or mark it as read; read state is shared with Herdr.</p>
+                </article>
+            </div>
+            <figure class="menu-preview">
+                <picture>
+                    <source media="(prefers-color-scheme: dark)" srcset="images/menubar-dark.png">
+                    <img src="images/menubar-light.png" width="781" height="48" loading="lazy"
+                        alt="Menu bar showing 2 blocked, 2 finished, and 3 working agents">
+                </picture>
+                <figcaption>Only the counts that matter, right in the menu bar.</figcaption>
+            </figure>
+        </section>
+
+        <section id="install" class="install-section" aria-labelledby="install-title">
+            <h2 id="install-title">Install Herdr Core Bar</h2>
+            <p>You need <strong>macOS 27 or later on Apple silicon</strong> and
+                <a href="https://herdr.dev/core/">herdr-core</a> 0.1.22 or later running locally.
+                <a href="https://herdr.dev">Herdr.app</a> is needed to open an agent's pane;
+                the status display works without it.</p>
+            <h3>Homebrew</h3>
+            <pre><code>brew install --cask olohmann/tap/herdr-core-bar</code></pre>
+            <h3>Disk image</h3>
+            <p>Download the DMG from the latest GitHub release, then drag
+                <strong>Herdr Core Bar</strong> to Applications. Releases are signed
+                with a Developer ID and notarized by Apple.</p>
+            <a class="button" href="https://github.com/olohmann/herdr-core-bar/releases/latest">Download latest release</a>
+            <p class="small">Prefer to build it yourself?
+                <a href="https://github.com/olohmann/herdr-core-bar#building-from-source">Build from source</a>.</p>
+        </section>
+
+        <section class="faq" aria-labelledby="faq-title">
+            <h2 id="faq-title">A few things to know</h2>
+            <h3>Does it monitor every AI agent on my Mac?</h3>
+            <p>No. Herdr Core Bar reads the status agents report to herdr-core through
+                OSC 7501. It does not monitor unrelated processes outside herdr-core.
+                Agents that do not report status can appear as plain shells when that
+                filter is enabled.</p>
+            <h3>Does it replace Herdr or herdr-core?</h3>
+            <p>No. It is a menu bar companion. herdr-core runs the terminals;
+                Herdr.app opens their panes. Herdr Core Bar shows their status
+                and helps you decide which one to look at next.</p>
+            <h3>What does it send over the network?</h3>
+            <p>The app talks to your local herdr-core socket and uses the local
+                herdr-app tool. It has no analytics or telemetry. Sparkle checks
+                GitHub releases for updates; you can disable that in Settings.</p>
+            <p>Find settings, keyboard shortcuts, and troubleshooting in the
+                <a href="https://github.com/olohmann/herdr-core-bar#readme">README</a>.</p>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <p>Herdr Core Bar is an independent project and is not affiliated with Herdr.</p>
+        <p>Made by <a href="https://github.com/olohmann">Oliver Lohmann</a>.
+            <a href="https://github.com/olohmann/herdr-core-bar/blob/main/LICENSE">MIT license</a>.
+            <a href="https://github.com/olohmann/herdr-core-bar">Source on GitHub</a>.</p>
+    </footer>
+</body>
+</html>

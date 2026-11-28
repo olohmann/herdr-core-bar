@@ -10,3 +10,4 @@ DerivedData/
 *.p8
 *.cer
 .env
+__pycache__/

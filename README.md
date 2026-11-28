@@ -5,7 +5,7 @@
 <h1 align="center">Herdr Core Bar</h1>
 
 <p align="center">
-  <strong>Your coding agents at a glance, from the macOS menu bar.</strong><br>
+  <strong>Your AI coding agents at a glance, from the macOS menu bar.</strong><br>
   A native companion for <a href="https://herdr.dev">herdr-core</a> and Herdr.app.
 </p>
 
@@ -24,7 +24,8 @@
   </picture>
 </p>
 
-Herdr Core Bar watches every terminal in herdr-core, on this Mac and on your remote machines.
+Herdr Core Bar is a native macOS menu bar app for monitoring AI coding agents through
+herdr-core, on this Mac and on your remote machines.
 The menu bar shows how many agents are **blocked**, **finished** or **working**. One click
 takes you to the agent's pane in Herdr, with the keyboard already in its terminal.
 
@@ -79,6 +80,9 @@ takes you to the agent's pane in Herdr, with the keyboard already in its termina
 - macOS 27 or later, on Apple silicon
 - [herdr-core](https://herdr.dev) (`hc`) 0.1.22 or later, running locally
 - [Herdr.app](https://herdr.dev) to open agents. The status display works without it.
+
+Agent monitoring uses the status agents report to herdr-core through OSC 7501. It does not
+discover or monitor unrelated agent processes running outside herdr-core.
 
 ## Install
 
