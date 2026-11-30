@@ -7,13 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-11-30
+
 ### Added
 
 - Sorting by most recent use, now the default.
   - Agents that don't need you appear in one **Recent** list, newest first.
   - Each row's subtitle shows its space.
   - Switch back to **By Space** from the footer's sort button or **Settings → General**.
-
 - AI credit usage for GitHub Copilot CLI agents, read from Copilot CLI's local session logs.
   - Each Copilot row shows what its current session has used.
   - The footer shows a **Live** total for the listed agents and a **Today** total for all
@@ -22,8 +23,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Row avatars show official agent logos in black and white instead of initials for GitHub Copilot, Claude, Codex, Gemini, Cursor,
-  OpenCode, Hermes and Pi.
+- Row avatars show official agent logos in black and white instead of initials for GitHub Copilot,
+  Claude, Codex, Gemini, Cursor, OpenCode, Hermes and Pi.
 - Brighter blues in dark mode for agent avatars, the working ring and progress bar, and the filter button.
 
 ## [0.1.1] - 2026-11-25
@@ -49,6 +50,7 @@ Initial release.
 - Agents-only filter that hides plain shells.
 - Automatic updates through Sparkle, signed with EdDSA.
 
-[Unreleased]: https://github.com/olohmann/herdr-core-bar/compare/v0.1.1...HEAD
+[Unreleased]: https://github.com/olohmann/herdr-core-bar/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/olohmann/herdr-core-bar/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/olohmann/herdr-core-bar/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/olohmann/herdr-core-bar/releases/tag/v0.1.0
