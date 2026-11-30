@@ -1,7 +1,7 @@
 import HerdrCoreKit
 import SwiftUI
 
-/// "Needs you", then terminals by machine and space.
+/// "Needs you", then the other terminals newest first, or by machine and space.
 struct TerminalListView: View {
     let sections: TerminalSections
     let now: Date
@@ -19,6 +19,13 @@ struct TerminalListView: View {
                     title: "Needs You", symbol: "bell.badge.fill", tint: Theme.blocked,
                     count: sections.attention.count)
                 ForEach(sections.attention) { terminal in
+                    row(terminal, context: .attention)
+                }
+            }
+            if !sections.recent.isEmpty {
+                if !sections.attention.isEmpty { Spacer().frame(height: 8) }
+                SectionHeader(title: "Recent", symbol: "clock", count: sections.recent.count)
+                ForEach(sections.recent) { terminal in
                     row(terminal, context: .attention)
                 }
             }
@@ -61,14 +68,17 @@ private struct TerminalRowButton: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {
-        TerminalRow(terminal: terminal, context: context, now: now, isSelected: isSelected, isBusy: isBusy)
-            .onHover { inside in if inside { onHover(terminal.address) } }
-            .onTapGesture { onOpen(terminal) }
-            .help(terminal.displayTitle)
-            .contextMenu { menu }
-            .accessibilityAction { onOpen(terminal) }
-            .accessibilityAction(named: "Mark as Read") { Task { await model.markRead(terminal) } }
-            .accessibilityAction(named: "Copy Address") { model.copyAddress(terminal) }
+        TerminalRow(
+            terminal: terminal, context: context, now: now, isSelected: isSelected, isBusy: isBusy,
+            usage: model.usage(for: terminal), usageUnit: model.preferences.usageUnit
+        )
+        .onHover { inside in if inside { onHover(terminal.address) } }
+        .onTapGesture { onOpen(terminal) }
+        .help(terminal.displayTitle)
+        .contextMenu { menu }
+        .accessibilityAction { onOpen(terminal) }
+        .accessibilityAction(named: "Mark as Read") { Task { await model.markRead(terminal) } }
+        .accessibilityAction(named: "Copy Address") { model.copyAddress(terminal) }
     }
 
     @ViewBuilder

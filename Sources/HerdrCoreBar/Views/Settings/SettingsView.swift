@@ -55,6 +55,11 @@ struct GeneralSettingsView: View {
                 }
             }
             Section("Show") {
+                Picker("Sort by", selection: $preferences.sortOrder) {
+                    ForEach(TerminalSort.allCases) { order in
+                        Text(order.title).tag(order)
+                    }
+                }
                 Toggle("Agents only", isOn: $preferences.agentsOnly)
                 Text("Hide plain shells that don't report a status.")
                     .font(.caption).foregroundStyle(.secondary)
@@ -62,6 +67,20 @@ struct GeneralSettingsView: View {
                 Toggle("Idle agents", isOn: $preferences.showIdle)
                 Text("Agents that need you always show, whatever these say.")
                     .font(.caption).foregroundStyle(.secondary)
+            }
+            Section("Usage") {
+                Toggle("Show AI credit usage", isOn: $preferences.showUsage)
+                Picker("Show as", selection: $preferences.usageUnit) {
+                    ForEach(UsageUnit.allCases) { unit in
+                        Text(unit.title).tag(unit)
+                    }
+                }
+                .disabled(!preferences.showUsage)
+                Text(
+                    "Read from GitHub Copilot CLI's session logs on this Mac. 1 AI credit = US$0.01. "
+                        + "Other agents and remote machines aren't included."
+                )
+                .font(.caption).foregroundStyle(.secondary)
             }
         }
         .formStyle(.grouped)

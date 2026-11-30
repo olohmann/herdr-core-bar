@@ -79,6 +79,9 @@ struct PopoverView: View {
 
             FooterView(
                 unreadCount: model.unreadTerminals.count,
+                usage: footerUsage,
+                usageUnit: model.preferences.usageUnit,
+                sortOrder: Bindable(model.preferences).sortOrder,
                 agentsOnly: Bindable(model.preferences).agentsOnly,
                 onMarkAllRead: { Task { await model.markAllRead() } },
                 onSettings: { showSettings(.general) },
@@ -157,6 +160,13 @@ struct PopoverView: View {
             list
                 .opacity(stale ? 0.55 : 1)
         }
+    }
+
+    /// "Live" only describes agents in the list, so it goes when the list does.
+    private var footerUsage: UsageReport? {
+        guard model.preferences.showUsage, var report = model.usage.report else { return nil }
+        if case .list = mode {} else { report.byAddress = [:] }
+        return report
     }
 
     private var emptyMessage: String {

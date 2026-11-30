@@ -49,8 +49,8 @@
             <figure class="hero-preview">
                 <picture>
                     <source media="(prefers-color-scheme: dark)" srcset="images/popover-dark.png">
-                    <img src="images/popover-light.png" width="444" height="774"
-                        alt="Herdr Core Bar popover with agents needing attention first, followed by agents grouped by machine and space">
+                    <img src="images/popover-light.png" width="444" height="669"
+                        alt="Herdr Core Bar popover with agents needing attention first, then the rest by most recent use, each with its agent's logo">
                 </picture>
                 <figcaption>Know which agent needs your attention.</figcaption>
             </figure>
@@ -74,13 +74,41 @@
                 <article>
                     <h3>Your remote machines, too</h3>
                     <p>Agents on machines connected to herdr-core appear alongside local
-                        agents, grouped by machine and Herdr space.</p>
+                        agents, labeled with their machine, or under its own heading when sorted by space.</p>
                 </article>
                 <article>
                     <h3>Notifications, not interruptions</h3>
                     <p>Get notified when an agent needs you or finishes a turn.
                         Open it or mark it as read; read state is shared with Herdr.</p>
                 </article>
+                <article>
+                    <h3>Most recent first</h3>
+                    <p>Everything that doesn't need you is listed by when it last did something,
+                        so the agent you just used is at the top. Prefer grouping? Sort by space.</p>
+                </article>
+                <article>
+                    <h3>See what your agents cost</h3>
+                    <p>GitHub Copilot agents show the AI credits their session has used, with a
+                        live total and today's total in the footer. Credits or US dollars.</p>
+                </article>
+            </div>
+            <div class="showcase">
+                <figure>
+                    <picture>
+                        <source media="(prefers-color-scheme: dark)" srcset="images/feature-usage-dark.png">
+                        <img src="images/feature-usage-light.png" width="444" height="213" loading="lazy"
+                            alt="Two Copilot agents showing 186 and 13 AI credits, above live and today totals">
+                    </picture>
+                    <figcaption>AI credits per agent, live and for today.</figcaption>
+                </figure>
+                <figure>
+                    <picture>
+                        <source media="(prefers-color-scheme: dark)" srcset="images/feature-logos-dark.png">
+                        <img src="images/feature-logos-light.png" width="444" height="252" loading="lazy"
+                            alt="Logos of Copilot, Claude, Codex, Gemini, Cursor, OpenCode, Hermes and Pi">
+                    </picture>
+                    <figcaption>Every agent recognizable at a glance.</figcaption>
+                </figure>
             </div>
             <figure class="menu-preview">
                 <picture>
@@ -122,7 +150,9 @@
                 and helps you decide which one to look at next.</p>
             <h3>What does it send over the network?</h3>
             <p>The app talks to your local herdr-core socket and uses the local
-                herdr-app tool. It has no analytics or telemetry. Sparkle checks
+                herdr-app tool. To show AI credit usage it reads GitHub Copilot CLI's
+                session logs on your Mac; nothing from them leaves it. It has no
+                analytics or telemetry. Sparkle checks
                 GitHub releases for updates; you can disable that in Settings.</p>
             <p>Find settings, keyboard shortcuts, and troubleshooting in the
                 <a href="https://github.com/olohmann/herdr-core-bar#readme">README</a>.</p>
@@ -131,6 +161,7 @@
 
     <footer class="site-footer">
         <p>Herdr Core Bar is an independent project and is not affiliated with Herdr.</p>
+        <p>Agent logos are trademarks of their owners and only identify each agent.</p>
         <p>Made by <a href="https://github.com/olohmann">Oliver Lohmann</a>.
             <a href="https://github.com/olohmann/herdr-core-bar/blob/main/LICENSE">MIT license</a>.
             <a href="https://github.com/olohmann/herdr-core-bar">Source on GitHub</a>.</p>

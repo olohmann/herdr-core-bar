@@ -27,6 +27,7 @@ final class AppModel {
     let notifications: NotificationService
     let updater: UpdaterService
     let loginItem: LoginItemService
+    let usage: UsageStore
     let isPreview: Bool
 
     private(set) var banner: Banner?
@@ -43,6 +44,7 @@ final class AppModel {
     @ObservationIgnored private var delivered: [String: AgentAlert] = [:]
     @ObservationIgnored private var bannerTask: Task<Void, Never>?
     @ObservationIgnored private var preferencesTask: Task<Void, Never>?
+    @ObservationIgnored private var usageTask: Task<Void, Never>?
     @ObservationIgnored private let log = Logger(subsystem: "com.olohmann.herdr-core-bar", category: "app")
 
     static let notificationDelay: Duration = .milliseconds(1500)
@@ -51,12 +53,13 @@ final class AppModel {
         preferences: Preferences, backend: any CoreBackend, focuser: (any TerminalFocusing)? = nil,
         notifications: NotificationService = NotificationService(), updater: UpdaterService = UpdaterService(),
         loginItem: LoginItemService = LoginItemService(), locator: HerdrAppLocator = HerdrAppLocator(),
-        isPreview: Bool = false
+        usage: UsageStore = UsageStore(), isPreview: Bool = false
     ) {
         self.preferences = preferences
         self.notifications = notifications
         self.updater = updater
         self.loginItem = loginItem
+        self.usage = usage
         self.locator = locator
         self.isPreview = isPreview
         store = TerminalStore(backend: backend, socketURL: SocketLocator.resolve(override: preferences.socketOverride))
@@ -79,7 +82,8 @@ final class AppModel {
         return AppModel(
             preferences: Preferences(defaults: defaults), backend: core, focuser: PreviewFocuser(),
             notifications: NotificationService(isAvailable: false), updater: UpdaterService(enabled: false),
-            loginItem: LoginItemService(isAvailable: false), isPreview: true)
+            loginItem: LoginItemService(isAvailable: false), usage: UsageStore(preview: PreviewData.usage),
+            isPreview: true)
     }
 
     // MARK: - Lifecycle
@@ -98,10 +102,19 @@ final class AppModel {
                 self.applySocketOverride()
             }
         }
+        usageTask = Task { [weak self, preferences] in
+            let enabled = Observations { preferences.showUsage }
+            for await isEnabled in enabled {
+                guard let self else { return }
+                if isEnabled { self.usage.start() } else { self.usage.stop() }
+            }
+        }
     }
 
     func stop() {
         preferencesTask?.cancel()
+        usageTask?.cancel()
+        usage.stop()
         store.stop()
     }
 
@@ -147,6 +160,14 @@ final class AppModel {
         store.state.sorted.filter {
             $0.attention == .doneUnread && TerminalSections.isShown($0, options: preferences.sectionOptions)
         }
+    }
+
+    /// AI credits for a terminal's current Copilot session; nil when hidden, unknown or zero.
+    func usage(for terminal: Terminal) -> AICredits? {
+        guard preferences.showUsage, let credits = usage.report?.byAddress[terminal.address], credits > .zero else {
+            return nil
+        }
+        return credits
     }
 
     // MARK: - Actions
@@ -254,6 +275,7 @@ final class AppModel {
     }
 
     private func stateChanged(from previous: TerminalState?, to next: TerminalState) {
+        usage.track(next.terminals.values)
         let counts = StatusSummary(next.terminals.values, options: preferences.sectionOptions)
         log.debug("State \(next.seq): \(counts.spokenDescription, privacy: .public)")
         let stale = delivered.values.filter { !NotificationPolicy.shouldDeliver($0, in: next) }

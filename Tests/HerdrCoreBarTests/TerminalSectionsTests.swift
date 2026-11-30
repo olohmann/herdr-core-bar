@@ -15,7 +15,7 @@ import Testing
         ]
         let sections = TerminalSections(terminals, options: SectionOptions())
         #expect(sections.attention.map(\.address) == ["t4", "t2", "t3", "t1"])
-        #expect(sections.machines.flatMap { $0.spaces.flatMap(\.terminals) }.map(\.address) == ["t5"])
+        #expect(sections.recent.map(\.address) == ["t5"])
     }
 
     @Test func groupsByMachineLocalFirstThenSpaceAlphabetically() {
@@ -26,7 +26,8 @@ import Testing
             agent("t4", .working, where: "api / tests"),
             agent("t5", .idle, where: "api / main"),
         ]
-        let sections = TerminalSections(terminals, options: SectionOptions())
+        let sections = TerminalSections(terminals, options: SectionOptions(sort: .space))
+        #expect(sections.recent.isEmpty)
         #expect(sections.machines.map(\.name) == [nil, "alpha", "zeta"])
         #expect(sections.machines[0].spaces.map(\.name) == ["api", "web"])
         #expect(sections.machines[0].spaces[0].terminals.map(\.address) == ["t4", "t5"])
@@ -61,8 +62,22 @@ import Testing
     }
 
     @Test func spacesWithoutWhereLabelUseTheWorkingDirectory() {
-        let sections = TerminalSections([agent("t1", .working)], options: SectionOptions())
+        let sections = TerminalSections([agent("t1", .working)], options: SectionOptions(sort: .space))
         #expect(sections.machines.first?.spaces.first?.name == "project")
+    }
+
+    @Test func mostRecentIsOneListNewestFirstBelowNeedsYou() {
+        let terminals = [
+            agent("t1", .idle, where: "api / main", statusMs: 100),
+            agent("m/t2", .working, where: "render / a", statusMs: 900),
+            agent("t3", .blocked, where: "web / docs", statusMs: 50),
+            agent("t4", .done, turn: 1, seen: 1, where: "api / tests", statusMs: 500),
+        ]
+        let sections = TerminalSections(terminals, options: SectionOptions())
+        #expect(sections.attention.map(\.address) == ["t3"])
+        #expect(sections.recent.map(\.address) == ["m/t2", "t4", "t1"])
+        #expect(sections.machines.isEmpty)
+        #expect(sections.ordered.map(\.address) == ["t3", "m/t2", "t4", "t1"])
     }
 }
 

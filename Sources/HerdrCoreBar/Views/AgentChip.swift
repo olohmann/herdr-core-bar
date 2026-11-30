@@ -1,7 +1,8 @@
 import HerdrCoreKit
 import SwiftUI
 
-/// The app's initial in a tinted circle, ringed by its status color, with a badge when it needs a glance.
+/// The agent's logo (else its initial) in a tinted circle, ringed by its status color, with a badge when it needs a
+/// glance.
 struct AgentChip: View {
     let terminal: Terminal
     var isBusy = false
@@ -12,13 +13,21 @@ struct AgentChip: View {
 
     private var attention: AgentAttention { terminal.attention }
     private var appColor: Color { Theme.appColor(terminal.appName) }
+    private var logo: AgentLogo? { terminal.isAgent ? AgentLogo(app: terminal.appName) : nil }
 
     var body: some View {
         ZStack {
-            Circle()
-                .fill(appColor.gradient.opacity(terminal.isAgent ? 0.22 : 0.12))
+            background
                 .padding(4)
-            if terminal.isAgent {
+            if let logo, let image = logo.image {
+                Image(nsImage: image)
+                    .renderingMode(.template)
+                    .resizable()
+                    .interpolation(.high)
+                    .scaledToFit()
+                    .frame(width: size * 0.44, height: size * 0.44)
+                    .foregroundStyle(.primary)
+            } else if terminal.isAgent {
                 Text(terminal.appInitials)
                     .font(.system(size: size * 0.42, weight: .bold, design: .rounded))
                     .foregroundStyle(appColor)
@@ -32,6 +41,15 @@ struct AgentChip: View {
         .frame(width: size, height: size)
         .overlay(alignment: .bottomTrailing) { badge }
         .accessibilityHidden(true)
+    }
+
+    @ViewBuilder
+    private var background: some View {
+        if logo != nil {
+            Circle().fill(Color.primary.opacity(0.08))
+        } else {
+            Circle().fill(appColor.gradient.opacity(terminal.isAgent ? 0.22 : 0.12))
+        }
     }
 
     @ViewBuilder

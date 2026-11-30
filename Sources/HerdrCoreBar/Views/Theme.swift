@@ -1,3 +1,4 @@
+import AppKit
 import HerdrCoreKit
 import SwiftUI
 
@@ -15,7 +16,19 @@ enum Theme {
     static let blocked = Color.orange
     static let error = Color.red
     static let done = Color.green
-    static let working = Color.blue
+    static let working = adaptive(.systemBlue)
+    /// The accent color, lifted in dark mode like `working`.
+    static let accent = adaptive(.controlAccentColor)
+
+    /// `light` as is in light mode, mixed with white in dark mode, where saturated blues and violets read poorly
+    /// on the dark glass.
+    static func adaptive(_ light: NSColor, darkLift: CGFloat = 0.35) -> Color {
+        Color(
+            nsColor: NSColor(name: nil) { appearance in
+                guard appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua else { return light }
+                return light.usingColorSpace(.sRGB)?.blended(withFraction: darkLift, of: .white) ?? light
+            })
+    }
 
     /// Solid stand-in for the window's glass material in snapshots.
     static func snapshotBackground(_ scheme: ColorScheme) -> Color {
@@ -23,14 +36,20 @@ enum Theme {
     }
 
     static func appColor(_ app: String) -> Color {
+        adaptive(appNSColor(app), darkLift: 0.45)
+    }
+
+    private static func appNSColor(_ app: String) -> NSColor {
         switch app.lowercased() {
-        case "copilot": return Color(red: 0.42, green: 0.36, blue: 0.95)
-        case "claude": return Color(red: 0.85, green: 0.47, blue: 0.34)
-        case "codex": return Color(red: 0.16, green: 0.62, blue: 0.56)
-        case "pi": return Color(red: 0.20, green: 0.55, blue: 0.85)
-        case "gemini": return Color(red: 0.26, green: 0.52, blue: 0.96)
+        case "copilot": return NSColor(srgbRed: 0.42, green: 0.36, blue: 0.95, alpha: 1)
+        case "claude": return NSColor(srgbRed: 0.85, green: 0.47, blue: 0.34, alpha: 1)
+        case "codex": return NSColor(srgbRed: 0.16, green: 0.62, blue: 0.56, alpha: 1)
+        case "pi": return NSColor(srgbRed: 0.20, green: 0.55, blue: 0.85, alpha: 1)
+        case "gemini": return NSColor(srgbRed: 0.26, green: 0.52, blue: 0.96, alpha: 1)
         default:
-            let palette: [Color] = [.purple, .pink, .teal, .indigo, .mint, .cyan, .brown]
+            let palette: [NSColor] = [
+                .systemPurple, .systemPink, .systemTeal, .systemIndigo, .systemMint, .systemCyan, .systemBrown,
+            ]
             let hash = app.unicodeScalars.reduce(0) { ($0 &* 31 &+ Int($1.value)) & 0xFFFF }
             return palette[hash % palette.count]
         }

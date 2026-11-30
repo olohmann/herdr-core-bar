@@ -75,6 +75,11 @@ section { padding-block: 4rem; }
 .feature-grid article { border: 1px solid var(--border); border-radius: 1rem; padding: 1.5rem; background: var(--surface); }
 .feature-grid h3 { margin: 0 0 0.75rem; }
 .feature-grid p { color: var(--muted); margin: 0; }
+.showcase { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.25rem; margin-block: 2rem; }
+.showcase figure { margin: 0; text-align: center; display: flex; flex-direction: column; }
+.showcase picture { flex: 1; display: flex; align-items: center; }
+.showcase img { width: 100%; height: auto; }
+.showcase figcaption { color: var(--muted); margin-top: 0.25rem; }
 .menu-preview { margin-top: 3rem; text-align: center; }
 .menu-preview img { width: 390px; border-radius: 0.5rem; }
 .install-section { border-block: 1px solid var(--border); }
@@ -109,5 +114,5 @@ pre {
     .hero { grid-template-columns: 1fr; gap: 2.5rem; }
     .hero-preview { max-width: 444px; margin-inline: auto; }
     section { padding-block: 2.5rem; }
-    .feature-grid { grid-template-columns: 1fr; }
+    .feature-grid, .showcase { grid-template-columns: 1fr; }
 }

@@ -1,14 +1,33 @@
 import Foundation
 import HerdrCoreKit
 
-/// Which terminals the popover shows.
+/// How the terminals below "Needs You" are ordered.
+nonisolated enum TerminalSort: String, CaseIterable, Identifiable, Sendable {
+    /// One list, most recently changed first.
+    case recent
+    /// Grouped by machine and space, alphabetically.
+    case space
+
+    var id: Self { self }
+
+    var title: String {
+        switch self {
+        case .recent: "Most Recent"
+        case .space: "By Space"
+        }
+    }
+}
+
+/// Which terminals the popover shows, and in what order.
 nonisolated struct SectionOptions: Hashable, Sendable {
     var agentsOnly = true
     var showRemote = true
     var showIdle = true
+    var sort = TerminalSort.recent
 }
 
-/// The popover's content: what needs the user first, then everything else by machine and space.
+/// The popover's content: what needs the user first, then everything else, either newest first (`recent`) or by
+/// machine and space (`machines`).
 nonisolated struct TerminalSections: Equatable, Sendable {
     struct Space: Identifiable, Equatable {
         var id: String
@@ -27,17 +46,19 @@ nonisolated struct TerminalSections: Equatable, Sendable {
     }
 
     var attention: [Terminal] = []
+    var recent: [Terminal] = []
     var machines: [Machine] = []
 
-    var isEmpty: Bool { attention.isEmpty && machines.isEmpty }
+    var isEmpty: Bool { attention.isEmpty && recent.isEmpty && machines.isEmpty }
 
     /// Every shown terminal in display order, for keyboard navigation.
     var ordered: [Terminal] {
-        attention + machines.flatMap { $0.spaces.flatMap(\.terminals) }
+        attention + recent + machines.flatMap { $0.spaces.flatMap(\.terminals) }
     }
 
-    init(attention: [Terminal] = [], machines: [Machine] = []) {
+    init(attention: [Terminal] = [], recent: [Terminal] = [], machines: [Machine] = []) {
         self.attention = attention
+        self.recent = recent
         self.machines = machines
     }
 
@@ -46,6 +67,10 @@ nonisolated struct TerminalSections: Equatable, Sendable {
         attention = shown.filter(\.needsUser).sorted(by: Self.urgencyThenRecency)
 
         let rest = shown.filter { !$0.needsUser }
+        if options.sort == .recent {
+            recent = rest.sorted(by: Self.recency)
+            return
+        }
         let byMachine = Dictionary(grouping: rest, by: \.machine)
         machines = byMachine.keys
             .sorted { lhs, rhs in
@@ -73,6 +98,12 @@ nonisolated struct TerminalSections: Equatable, Sendable {
         if !options.showRemote, terminal.machine != nil { return false }
         if !options.showIdle, [.idle, .doneSeen, .plain].contains(terminal.attention) { return false }
         return true
+    }
+
+    /// Most recently changed first, then by address.
+    static func recency(_ lhs: Terminal, _ rhs: Terminal) -> Bool {
+        if lhs.lastChangeMs != rhs.lastChangeMs { return lhs.lastChangeMs > rhs.lastChangeMs }
+        return lhs.address.localizedStandardCompare(rhs.address) == .orderedAscending
     }
 
     /// Most urgent first, then most recently changed, then by address.

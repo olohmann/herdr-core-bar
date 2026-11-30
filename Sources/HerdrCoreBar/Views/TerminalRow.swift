@@ -4,7 +4,7 @@ import SwiftUI
 /// One terminal in the popover list.
 struct TerminalRow: View {
     enum Context {
-        /// In "Needs you": show where it lives.
+        /// In "Needs you" or the most-recent list: show where it lives.
         case attention
         /// Under its machine and space: show the tab.
         case grouped
@@ -15,6 +15,9 @@ struct TerminalRow: View {
     let now: Date
     var isSelected = false
     var isBusy = false
+    /// AI credits of the agent's current session, when known.
+    var usage: AICredits?
+    var usageUnit: UsageUnit = .credits
 
     private var attention: AgentAttention { terminal.attention }
 
@@ -64,15 +67,28 @@ struct TerminalRow: View {
         }
         .contentShape(RoundedRectangle(cornerRadius: Theme.rowCorner, style: .continuous))
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(terminal.accessibilityDescription(now: now))
+        .accessibilityLabel(accessibilityLabel)
         .accessibilityAddTraits(.isButton)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
-    /// "Claude · 3m": which agent, and how long since its status changed.
+    private var accessibilityLabel: String {
+        let description = terminal.accessibilityDescription(now: now)
+        guard let usage else { return description }
+        return "\(description), used \(UsageFormat.spoken(usage, unit: usageUnit))"
+    }
+
+    /// "Copilot · 42 cr · 3m": which agent, what its session used, and how long since its status changed.
     private var meta: some View {
         HStack(spacing: 4) {
             Text(terminal.appDisplayName)
+            if let usage {
+                Text("·")
+                Text(UsageFormat.compact(usage, unit: usageUnit))
+                    .monospacedDigit()
+                    .contentTransition(.numericText())
+                    .help("This session used \(UsageFormat.spoken(usage, unit: usageUnit))")
+            }
             if let date = terminal.lastChangeDate {
                 Text("·")
                 Text(RelativeTime.compact(from: date, to: now))

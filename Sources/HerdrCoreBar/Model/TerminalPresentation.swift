@@ -22,6 +22,7 @@ nonisolated extension Terminal {
         let known = [
             "copilot": "Copilot", "claude": "Claude", "codex": "Codex", "pi": "Pi", "gemini": "Gemini",
             "opencode": "OpenCode", "aider": "Aider", "amp": "Amp", "cursor-agent": "Cursor", "goose": "Goose",
+            "hermes": "Hermes",
         ]
         let trimmed = app.trimmingCharacters(in: .whitespaces)
         if let name = known[trimmed.lowercased()] { return name }

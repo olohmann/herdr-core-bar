@@ -70,6 +70,25 @@ connection.
   - `herdr.space` and `herdr.tab`: the IDs of the space and tab.
   - `where`: a display string, `"Space / Tab"`, which the popover uses for grouping.
 
+## AI credit usage (outside herdr-core)
+
+herdr-core doesn't report usage. Herdr Core Bar reads GitHub Copilot CLI's own session logs:
+
+- Location: `$COPILOT_HOME/session-state/<session>/events.jsonl`, where `COPILOT_HOME`
+  defaults to `~/.copilot`.
+- Records: lines with `"type": "session.usage_record"`.
+  - Their cost is `data.usage.copilotUsage.totalNanoAiu`, in nano AI credits
+    (10⁹ = 1 credit = US$0.01).
+  - Their time is `timestamp`.
+  - Subagent calls are recorded in the parent session's file.
+- Linking a terminal to a session:
+  - Copilot CLI creates `inuse.<pid>.lock` in every session folder it opens.
+  - The app searches the foreground process and up to three levels of its children for these locks.
+  - A process that switched sessions keeps its old locks, so the session with the newest
+    `events.jsonl` wins.
+
+This is Copilot CLI's internal format, not a stable API. Lines the app can't parse are skipped.
+
 ## Opening agents in Herdr.app
 
 ```sh

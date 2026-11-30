@@ -33,6 +33,7 @@ enum PreviewRenderer {
         var written: [URL] = []
         for (name, scheme, setup) in popovers {
             let model = makeModel()
+            model.usage.start()
             setup(model.store)
             let view = PopoverView()
                 .environment(model)
@@ -54,6 +55,12 @@ enum PreviewRenderer {
         for (name, scheme) in [("menubar-light.png", ColorScheme.light), ("menubar-dark.png", .dark)] {
             let view = MenuBarStrip(items: [busy, MenuBarContent(), MenuBarContent(isOffline: true)], scheme: scheme)
             written.append(try write(view, to: directory.appending(path: name)))
+        }
+        for (suffix, scheme) in [("light", ColorScheme.light), ("dark", .dark)] {
+            let usage = FeatureCard(scheme: scheme) { UsageShowcase(now: now) }
+            written.append(try write(usage, to: directory.appending(path: "feature-usage-\(suffix).png")))
+            let logos = FeatureCard(scheme: scheme) { LogoShowcase() }
+            written.append(try write(logos, to: directory.appending(path: "feature-logos-\(suffix).png")))
         }
         written += try renderSettings(to: directory)
         return written
@@ -103,7 +110,8 @@ enum PreviewRenderer {
         return AppModel(
             preferences: Preferences(defaults: defaults), backend: PreviewCore(), focuser: PreviewFocuser(),
             notifications: NotificationService(isAvailable: false), updater: UpdaterService(enabled: false),
-            loginItem: LoginItemService(isAvailable: false), isPreview: true)
+            loginItem: LoginItemService(isAvailable: false), usage: UsageStore(preview: PreviewData.usage),
+            isPreview: true)
     }
 
     private static func write(_ view: some View, to url: URL) throws -> URL {
@@ -141,5 +149,75 @@ private struct MenuBarStrip: View {
         .frame(height: 24)
         .background(scheme == .dark ? Color(white: 0.14) : Color(white: 0.93))
         .environment(\.colorScheme, scheme)
+    }
+}
+
+/// A rounded card on the snapshot background, framed like the popover screenshots.
+private struct FeatureCard<Content: View>: View {
+    let scheme: ColorScheme
+    @ViewBuilder var content: Content
+
+    var body: some View {
+        content
+            .padding(12)
+            .frame(width: Theme.popoverWidth)
+            .background(Theme.snapshotBackground(scheme))
+            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .overlay {
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .strokeBorder(Color.primary.opacity(scheme == .dark ? 0.18 : 0.08), lineWidth: 1)
+            }
+            .shadow(color: .black.opacity(0.22), radius: 18, y: 8)
+            .padding(32)
+            .environment(\.isSnapshot, true)
+            .environment(\.colorScheme, scheme)
+    }
+}
+
+/// Copilot rows with their AI credits, above the footer's totals.
+private struct UsageShowcase: View {
+    let now: Date
+
+    var body: some View {
+        let terminals = PreviewData.terminals(now: now).filter { PreviewData.usage.byAddress[$0.address] != nil }
+        VStack(alignment: .leading, spacing: 2) {
+            ForEach(terminals) { terminal in
+                TerminalRow(
+                    terminal: terminal, context: .attention, now: now,
+                    usage: PreviewData.usage.byAddress[terminal.address])
+            }
+            Divider().opacity(0.6).padding(.vertical, 6)
+            HStack {
+                Label("AI credits", systemImage: "sparkles")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                Spacer()
+                UsageSummaryView(report: PreviewData.usage, unit: .credits)
+            }
+            .padding(.horizontal, 8)
+        }
+    }
+}
+
+/// Every agent with an official logo, as its avatar shows it.
+private struct LogoShowcase: View {
+    private let apps = ["copilot", "claude", "codex", "gemini", "cursor-agent", "opencode", "hermes", "pi"]
+
+    var body: some View {
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 4), count: 4), spacing: 14) {
+            ForEach(apps, id: \.self) { app in
+                let terminal = Terminal(
+                    address: app, argv: [app], status: TerminalStatus(state: .idle, app: app), reported: true)
+                VStack(spacing: 6) {
+                    AgentChip(terminal: terminal)
+                        .scaleEffect(1.4)
+                        .frame(width: 48, height: 48)
+                    Text(terminal.appDisplayName)
+                        .font(.caption.weight(.medium))
+                        .foregroundStyle(.secondary)
+                }
+            }
+        }
+        .padding(.vertical, 8)
     }
 }

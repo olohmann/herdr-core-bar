@@ -21,7 +21,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/images/popover-dark.png">
-    <img src="docs/images/popover-light.png" width="444" alt="The Herdr Core Bar popover. Agents that need you are listed first, then agents grouped by machine and space.">
+    <img src="docs/images/popover-light.png" width="444" alt="The Herdr Core Bar popover. Agents that need you are listed first, then the rest by most recent use, each with its agent's logo.">
   </picture>
 </p>
 
@@ -59,15 +59,22 @@ takes you to the agent's pane in Herdr, with the keyboard already in its termina
 - **Counts in the menu bar.** Only nonzero groups are shown: needs you (`!`), finished but
   unread (`✓`) and working. When nothing needs you, it is just the icon.
 - **Needs You first.** Blocked agents (permission, question, sign-in), errors and unread
-  finished turns come first, sorted by urgency. The rest follow, grouped by machine and Herdr
-  space, then tab.
+  finished turns come first, sorted by urgency. The rest follow under **Recent**, most
+  recently used first. You can also sort them **By Space**, grouped by machine and Herdr space,
+  then tab.
 - **One click to the agent.** Herdr opens with that agent's pane in front and keyboard focus
   in its terminal. Herdr is launched first if it isn't running.
 - **Read state shared with Herdr.** Opening a finished agent marks it read everywhere. Herdr
   Core Bar uses the same `herdr.seen` marker that Herdr.app writes, so neither app shows a
   done agent you have already looked at.
+- **Agent logos.** Rows show the mark of GitHub Copilot, Claude, Codex, Gemini, Cursor, OpenCode,
+  Hermes and Pi. Other agents show their initial.
 - **Remote machines.** Terminals on machines added with `hc machine add` show up under their
   own heading.
+- **AI credit usage.** Each GitHub Copilot CLI agent shows the AI credits its current session
+  has used. The footer adds the credits of the listed agents (**Live**) and all Copilot CLI
+  usage on this Mac since midnight (**Today**). You can show them as AI credits or as US
+  dollars (1 AI credit = US$0.01).
 - **Notifications that respect your attention.** You get a notification when an agent needs
   you or finishes a turn, with **Open** and **Mark as Read** actions. They wait briefly and
   are skipped if you already looked at the agent in Herdr.
@@ -75,6 +82,27 @@ takes you to the agent's pane in Herdr, with the keyboard already in its termina
   keyboard control, VoiceOver labels, and support for Reduce Motion, light and dark mode.
 - **Starts at login and stays current.** A launch-at-login switch, and Sparkle updates that
   are EdDSA-signed and notarized.
+
+<table>
+  <tr>
+    <td>
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="docs/images/feature-usage-dark.png">
+        <img src="docs/images/feature-usage-light.png" width="400" alt="Two Copilot agents showing 186 and 13 AI credits, above live and today totals">
+      </picture>
+    </td>
+    <td>
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="docs/images/feature-logos-dark.png">
+        <img src="docs/images/feature-logos-light.png" width="400" alt="Logos of Copilot, Claude, Codex, Gemini, Cursor, OpenCode, Hermes and Pi">
+      </picture>
+    </td>
+  </tr>
+  <tr>
+    <td align="center">AI credits per agent, live and today</td>
+    <td align="center">Official agent logos</td>
+  </tr>
+</table>
 
 ## Requirements
 
@@ -116,6 +144,7 @@ Click the menu bar item to open the popover.
 | Reconnect to herdr-core | <kbd>⌘</kbd> <kbd>R</kbd> |
 | Settings | <kbd>⌘</kbd> <kbd>,</kbd> or the gear menu |
 | Mark all finished agents as read | **Mark All Read** in the footer |
+| Sort by most recent use or by space | The sort button in the footer |
 | Show plain shells too | The filter button in the footer |
 | More actions | Right-click a row: **Open in Herdr**, **Mark as Read**, **Copy Address**, **Copy Working Directory**, **Reveal in Finder** |
 
@@ -146,7 +175,7 @@ Open **Settings…** from the gear menu.
 
 | Tab | Options |
 | --- | --- |
-| **General** | Launch at login, Agents only (hide plain shells), Remote machines, Idle agents |
+| **General** | Launch at login, Sort by (Most Recent or By Space), Agents only (hide plain shells), Remote machines, Idle agents, Show AI credit usage and its unit (AI credits or US dollars) |
 | **Notifications** | When an agent needs you, when an agent finishes a turn, play sound, send a test notification |
 | **Connection** | herdr-core socket (auto-detected or set by hand), `herdr-app` path, core name, version and machines, Reconnect |
 | **Updates** | Automatic checks, Check Now, time of the last check |
@@ -184,12 +213,22 @@ flowchart LR
    A finished agent counts as unread while `turn` is greater than its `herdr.seen` label.
 5. **Open.** Herdr Core Bar activates Herdr, runs `herdr-app do agent.focus` and
    `pane.focus`, then writes `herdr.seen = turn` so Herdr.app agrees.
+6. **Count AI credits.** herdr-core doesn't report usage, so the app reads the
+   `session.usage_record` events that GitHub Copilot CLI writes to
+   `$COPILOT_HOME/session-state/<session>/events.jsonl` (`~/.copilot` by default).
+   - It finds an agent's session by the `inuse.<pid>.lock` file that the agent's `copilot`
+     process holds.
+   - FSEvents tells it when a log grows, and only the new lines are read.
+   - Other agents and remote machines aren't counted.
 
 The protocol details are in [docs/protocol.md](docs/protocol.md).
 
 ## Privacy
 
 Herdr Core Bar talks only to your local herdr-core socket and runs the local `herdr-app` tool.
+To show AI credit usage, it reads Copilot CLI's session logs in `~/.copilot/session-state`.
+It only reads them, and nothing from them leaves your Mac. You can turn this off under
+**Settings → General**.
 It has no analytics and no telemetry. The only network request is Sparkle's update check
 against this repository's GitHub releases, and you can turn it off under
 **Settings → Updates**.
@@ -256,8 +295,8 @@ swift-format lint --strict -r Sources Tests
 | `Sources/HerdrCoreKit` | The UI-free protocol library: JSON-RPC over a UNIX socket, models, the event reducer, presentation, notification policy and the reconnecting session |
 | `Sources/HerdrCoreBar` | The SwiftUI app: menu bar label, popover, settings, notifications, Herdr focus, Sparkle |
 | `Tests/` | Unit tests for both, including an in-process socket server |
-| `scripts/` | `build.sh`, `verify-bundle.sh`, `release.sh`, `make-dmg.sh`, `update-cask.sh`, `test-release.sh` |
-| `Resources/` | `Info.plist` and the Icon Composer app icon |
+| `scripts/` | `build.sh`, `verify-bundle.sh`, `release.sh`, `make-dmg.sh`, `update-cask.sh`, `test-release.sh`, `update-agent-logos.py` |
+| `Resources/` | `Info.plist`, the Icon Composer app icon and the agent logos with their sources (`AgentLogos/SOURCES.md`) |
 
 Developer conveniences:
 
@@ -285,3 +324,8 @@ Setup and steps are in [docs/releasing.md](docs/releasing.md). Changes are liste
 [MIT](LICENSE) © 2026 Oliver Lohmann.
 
 Herdr Core Bar is an independent project and is not affiliated with Herdr.
+
+The agent logos are trademarks of their owners: GitHub, Anthropic, OpenAI, Google, Anysphere, OpenCode, Nous
+Research and Earendil. Herdr Core Bar uses them only to identify each agent. That use doesn't mean the owners
+endorse Herdr Core Bar or are affiliated with it. Sources and terms are listed in
+[Resources/AgentLogos/SOURCES.md](Resources/AgentLogos/SOURCES.md).

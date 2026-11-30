@@ -49,7 +49,7 @@ nonisolated enum PreviewData {
                 "t8", app: "copilot", state: .idle, where: "garden-web / docs", title: "Component docs",
                 cwd: "/Users/sam/code/garden-web/docs", changed: 3_600),
             agent(
-                "t9", app: "claude", state: .done, where: "atlas-api / auth-refactor", title: "Session middleware",
+                "t9", app: "gemini", state: .done, where: "atlas-api / auth-refactor", title: "Session middleware",
                 cwd: "/Users/sam/code/atlas-api", turn: 4, seen: 4, msg: "Merged into feature branch",
                 changed: 5_400),
             Terminal(
@@ -65,7 +65,7 @@ nonisolated enum PreviewData {
                 title: "Texture atlas packer", cwd: "/Users/sam/render-farm/assets", turn: 2, kind: .question,
                 msg: "Keep PNG or switch to KTX2?", changed: 600),
             agent(
-                "studio-mini/t9", app: "pi", state: .done, where: "render-farm / ci", title: "Nightly build",
+                "studio-mini/t9", app: "hermes", state: .done, where: "render-farm / ci", title: "Nightly build",
                 cwd: "/Users/sam/render-farm", turn: 12, seen: 11, msg: "Build 1482 green", changed: 1_500),
         ]
     }
@@ -73,6 +73,11 @@ nonisolated enum PreviewData {
     static func state(now: Date = Date()) -> TerminalState {
         TerminalState(snapshot: Snapshot(seq: 100, terminals: terminals(now: now)))
     }
+
+    /// Copilot is the only agent whose usage the app reads, so only its rows show credits.
+    static let usage = UsageReport(
+        byAddress: ["t4": AICredits(credits: 186.4), "t8": AICredits(credits: 12.7)],
+        live: AICredits(credits: 199.1), today: AICredits(credits: 642.3))
 
     static let emptyState = TerminalState(snapshot: Snapshot(seq: 1, terminals: []))
 }

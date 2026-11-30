@@ -13,7 +13,8 @@ mkdir -p "$output"
 cp "$REPO_ROOT/site/index.html" "$REPO_ROOT/site/styles.css" \
     "$REPO_ROOT/site/robots.txt" "$REPO_ROOT/site/sitemap.xml" "$output/"
 mkdir "$output/images"
-for image in icon popover-light popover-dark menubar-light menubar-dark; do
+for image in icon popover-light popover-dark menubar-light menubar-dark \
+    feature-usage-light feature-usage-dark feature-logos-light feature-logos-dark; do
     cp "$REPO_ROOT/docs/images/$image.png" "$output/images/"
 done
 
