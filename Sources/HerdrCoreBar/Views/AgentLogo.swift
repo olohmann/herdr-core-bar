@@ -31,6 +31,15 @@ extension AgentLogo {
     }
 
     static func render(_ svg: String, side: Int = 256) -> NSImage? {
+        guard let cropped = bitmap(svg, side: side) else { return nil }
+        let image = NSImage(
+            cgImage: cropped, size: NSSize(width: CGFloat(cropped.width) / 4, height: CGFloat(cropped.height) / 4))
+        image.isTemplate = true
+        return image
+    }
+
+    /// The mark drawn with its longer side `side` pixels, then cropped to its visible pixels.
+    static func bitmap(_ svg: String, side: Int = 256) -> CGImage? {
         guard let source = NSImage(data: Data(svg.utf8)), source.size.width > 0, source.size.height > 0 else {
             return nil
         }
@@ -47,12 +56,10 @@ extension AgentLogo {
         source.draw(in: CGRect(x: 0, y: 0, width: width, height: height))
         NSGraphicsContext.restoreGraphicsState()
 
-        guard let full = context.makeImage(), let bounds = opaqueBounds(context, width: width, height: height),
-            let cropped = full.cropping(to: bounds)
-        else { return nil }
-        let image = NSImage(cgImage: cropped, size: NSSize(width: bounds.width / 4, height: bounds.height / 4))
-        image.isTemplate = true
-        return image
+        guard let full = context.makeImage(), let bounds = opaqueBounds(context, width: width, height: height) else {
+            return nil
+        }
+        return full.cropping(to: bounds)
     }
 
     /// The smallest rectangle, in image coordinates (top-left origin), holding every visible pixel.

@@ -17,14 +17,13 @@ import Testing
 
     @Test func everyLogoRendersCroppedToItsMark() throws {
         for logo in AgentLogo.allCases {
-            let image = try #require(AgentLogo.render(logo.svg), "\(logo) did not render")
-            #expect(image.isTemplate)
-            let cg = try #require(image.cgImage(forProposedRect: nil, context: nil, hints: nil))
+            #expect(AgentLogo.render(logo.svg)?.isTemplate == true, "\(logo) did not render")
+            let bitmap = try #require(AgentLogo.bitmap(logo.svg))
             // Big enough to stay sharp at avatar size (about 26 px on Retina).
-            #expect(min(cg.width, cg.height) > 64, "\(logo) is \(cg.width)×\(cg.height)")
+            #expect(min(bitmap.width, bitmap.height) > 100, "\(logo) is \(bitmap.width)×\(bitmap.height)")
         }
         // The Blossom sits in a wide margin; cropping drops it.
-        let blossom = try #require(AgentLogo.render(AgentLogo.codex.svg))
-        #expect(blossom.size.width < 256 / 4 * 0.6)
+        let blossom = try #require(AgentLogo.bitmap(AgentLogo.codex.svg))
+        #expect(blossom.width < 256 * 6 / 10)
     }
 }
